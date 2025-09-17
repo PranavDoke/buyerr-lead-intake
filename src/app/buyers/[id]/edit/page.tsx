@@ -34,6 +34,9 @@ export default async function BuyerEditPage({ params }: { params: { id: string }
   // Convert buyer data to match form expectations
   const buyerForForm = {
     ...buyer,
+    email: buyer.email ?? undefined,
+    bhk: buyer.bhk ?? undefined,
+    notes: buyer.notes ?? undefined,
     tags: buyer.tags ? buyer.tags.split(',').filter(Boolean) : [],
     budgetMin: buyer.budgetMin || undefined,
     budgetMax: buyer.budgetMax || undefined,

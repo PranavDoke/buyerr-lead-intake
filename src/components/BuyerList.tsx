@@ -27,12 +27,22 @@ interface Buyer {
   ownerId: string;
 }
 
+
+interface Session {
+  user?: {
+    id?: string;
+    name?: string;
+    email?: string;
+    role?: string;
+  };
+}
+
 interface Props {
   buyers: Buyer[];
   total: number;
   page: number;
   pageSize: number;
-  session: any;
+  session?: Session;
   onStatusUpdate?: (buyerId: string, status: string) => void;
 }
 
@@ -63,8 +73,8 @@ export default function BuyerList({ buyers, total, page, pageSize, session, onSt
 
     // Apply sorting
     result.sort((a, b) => {
-      let aVal: any = (a as any)[sortBy];
-      let bVal: any = (b as any)[sortBy];
+      let aVal: string | number | Date | undefined = a[sortBy];
+      let bVal: string | number | Date | undefined = b[sortBy];
 
       if (sortBy === 'updatedAt') {
         const aTime = new Date(aVal as string | Date).getTime();

@@ -6,7 +6,27 @@ import TagTypeahead from './TagTypeahead';
 import { buyerSchema } from '@/validation/buyer';
 import { z } from 'zod';
 
-const initialState = {
+
+interface BuyerFormValues {
+  fullName: string;
+  email?: string;
+  phone: string;
+  city: string;
+  propertyType: string;
+  bhk?: string;
+  purpose: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  timeline: string;
+  source: string;
+  status: string;
+  notes?: string;
+  tags: string[];
+  ownerId: string;
+  attachmentUrls?: string[];
+}
+
+const initialState: BuyerFormValues = {
   fullName: '',
   email: '',
   phone: '',
@@ -22,22 +42,32 @@ const initialState = {
   notes: '',
   tags: [],
   ownerId: '',
+  attachmentUrls: [],
 };
 
-export default function BuyerForm({ session, buyer, onSuccess }: any) {
-  const router = useRouter();
-  const [form, setForm] = useState(buyer || { ...initialState, ownerId: session?.user?.id || '' });
-  const [attachments, setAttachments] = useState<File[]>([]);
-  const [errors, setErrors] = useState<any>({});
-  const [submitting, setSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
 
-  function handleChange(e: any) {
+interface BuyerFormProps {
+  session?: { user?: { id?: string } };
+  buyer?: BuyerFormValues & { id?: string };
+  onSuccess?: () => void;
+}
+
+type BuyerFormErrors = Record<string, string>;
+
+export default function BuyerForm({ session, buyer, onSuccess }: BuyerFormProps) {
+  const router = useRouter();
+  const [form, setForm] = useState<BuyerFormValues>(buyer || { ...initialState, ownerId: session?.user?.id || '' });
+  const [attachments, setAttachments] = useState<File[]>([]);
+  const [errors, setErrors] = useState<BuyerFormErrors>({});
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [showSuccess, setShowSuccess] = useState<boolean>(false);
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target;
-    setForm((f: any) => ({ ...f, [name]: value }));
+    setForm((f) => ({ ...f, [name]: value }));
   }
 
-  async function handleSubmit(e: any) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setSubmitting(true);
     setErrors({});
@@ -63,18 +93,18 @@ export default function BuyerForm({ session, buyer, onSuccess }: any) {
     }
     const result = buyerSchema.safeParse({ ...form, attachmentUrls });
     if (!result.success) {
-      const fieldErrors: any = {};
-      result.error.issues.forEach((err: any) => {
-        fieldErrors[err.path[0]] = err.message;
+      const fieldErrors: BuyerFormErrors = {};
+      result.error.issues.forEach((err) => {
+        fieldErrors[String(err.path[0])] = err.message;
       });
       setErrors(fieldErrors);
       setSubmitting(false);
       return;
     }
     // Submit to API
-    const url = buyer ? `/api/buyers/${buyer.id}` : '/api/buyers';
-    const method = buyer ? 'PUT' : 'POST';
-    
+    const url = buyer && buyer.id ? `/api/buyers/${buyer.id}` : '/api/buyers';
+    const method = buyer && buyer.id ? 'PUT' : 'POST';
+
     const res = await fetch(url, {
       method,
       headers: { 'Content-Type': 'application/json' },

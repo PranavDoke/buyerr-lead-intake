@@ -115,7 +115,7 @@ export default function FullTextSearch({ buyers, onResults }: Props) {
             return searchFields.some(field => 
               field?.toString().toLowerCase().includes(query.toLowerCase())
             );
-          }).length} results found for "{query}"
+          }).length} results found for &quot;{query}&quot;
         </div>
       )}
     </div>

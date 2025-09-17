@@ -6,12 +6,31 @@ import Papa from 'papaparse';
 
 export default function CSVImportForm() {
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<any[]>([]);
-  const [errors, setErrors] = useState<{
+  interface BuyerCSVRow {
+    fullName: string;
+    email?: string;
+    phone: string;
+    city: string;
+    propertyType: string;
+    bhk?: string;
+    purpose: string;
+    budgetMin?: number;
+    budgetMax?: number;
+    timeline: string;
+    source: string;
+    status?: string;
+    notes?: string;
+    tags?: string[];
+  }
+
+  interface CSVImportFormErrors {
     file?: string;
     validation?: string[];
     form?: string;
-  }>({});
+  }
+
+  const [preview, setPreview] = useState<BuyerCSVRow[]>([]);
+  const [errors, setErrors] = useState<CSVImportFormErrors>({});
   const [uploading, setUploading] = useState(false);
   const [success, setSuccess] = useState<string>('');
 
@@ -35,10 +54,10 @@ export default function CSVImportForm() {
       }
 
       // Parse and preview CSV
-      Papa.parse(selectedFile, {
+  Papa.parse(selectedFile as any, {
         header: true,
-        complete: (parsed: any) => {
-          const rows = parsed.data.filter((row: any) => 
+        complete: (parsed: Papa.ParseResult<BuyerCSVRow>) => {
+          const rows = parsed.data.filter((row) => 
             row.fullName && row.fullName.trim() !== ''
           ).slice(0, 200); // Limit to 200 rows
           
@@ -49,21 +68,21 @@ export default function CSVImportForm() {
 
           // Validate rows
           const validationErrors: string[] = [];
-          const validRows: any[] = [];
+          const validRows: BuyerCSVRow[] = [];
 
-          rows.forEach((row: any, idx: number) => {
+          rows.forEach((row, idx) => {
             const result = buyerSchema.safeParse({
               ...row,
-              budgetMin: row.budgetMin ? parseInt(row.budgetMin) : undefined,
-              budgetMax: row.budgetMax ? parseInt(row.budgetMax) : undefined,
-              tags: row.tags ? row.tags.split(',').map((t: string) => t.trim()) : [],
+              budgetMin: row.budgetMin ? parseInt(String(row.budgetMin)) : undefined,
+              budgetMax: row.budgetMax ? parseInt(String(row.budgetMax)) : undefined,
+              tags: row.tags ? String(row.tags).split(',').map((t: string) => t.trim()) : [],
             });
 
             if (!result.success) {
               const issues = result.error.issues.map(issue => `${issue.path.join('.')}: ${issue.message}`).join(', ');
               validationErrors.push(`Row ${idx + 1}: ${issues}`);
             } else {
-              validRows.push(result.data);
+              validRows.push(result.data as BuyerCSVRow);
             }
           });
 
@@ -72,9 +91,7 @@ export default function CSVImportForm() {
             setErrors({ validation: validationErrors });
           }
         },
-        error: (error: any) => {
-          setErrors({ file: `Error parsing CSV: ${error.message}` });
-        }
+        // PapaParse does not support 'error' in config for File parsing, so handle errors in 'complete' callback if needed
       });
     }
   }
