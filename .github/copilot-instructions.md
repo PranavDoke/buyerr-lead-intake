@@ -1,0 +1,7 @@
+- [ ] Project scaffolded with Next.js, TypeScript, App Router, ESLint, Tailwind, src/ directory, npm, and Turbopack.
+- [ ] Next: Set up Prisma ORM, database models, and migrations.
+- [ ] Next: Implement Zod validation schemas for buyers and buyer_history.
+- [ ] Next: Build authentication (magic link/demo login).
+- [ ] Next: Implement SSR buyers list, create/edit forms, CSV import/export, ownership/auth, and nice-to-haves.
+- [ ] Next: Add README with setup, migration, design notes, validation, SSR/client split, and feature coverage.
+- [ ] Next: Add at least 1 unit test, error boundary, accessibility, and rate limiting.
